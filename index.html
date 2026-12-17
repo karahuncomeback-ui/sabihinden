@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahibinden | Rol Hatay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;font-family:Arial,sans-serif;color:#333}header{background:#ffdb00;padding:17px 6%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}.logo{font-size:29px;font-weight:900;color:#222}.logo span{color:#555;font-size:13px;display:block;font-weight:normal}button{cursor:pointer;border:0;border-radius:5px;padding:12px 17px;font-weight:bold}.primary{background:#ffdb00;color:#222}.dark{background:#292929;color:white}button:disabled{opacity:.6;cursor:not-allowed}nav{background:#292929;padding:13px 6%;display:flex;gap:23px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.container{max-width:1200px;margin:25px auto;padding:0 15px}.hero{background:#292929;color:white;padding:28px;border-radius:9px;margin-bottom:22px}.hero h1{margin-top:0;font-size:27px}.search{display:flex;gap:8px;margin-top:20px}.search input{flex:1;padding:14px;border:0;border-radius:5px;font-size:15px;min-width:0}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 0 15px}.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.category{background:white;padding:20px 10px;text-align:center;border-radius:7px;cursor:pointer;border:1px solid #eee}.category:hover,.category.active{border:2px solid #e6c500;background:#fffbea}.category b{display:block;margin-top:9px}.category .emoji{font-size:27px}.listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:17px}.card{background:white;border-radius:8px;overflow:hidden;border:1px solid #e6e6e6}.card-content{padding:16px}.card h3{font-size:17px;margin:0 0 12px;overflow-wrap:anywhere}.info{font-size:12px;color:#777;line-height:1.8}.seller{font-size:12px;background:#f5f5f5;padding:10px;border-radius:5px;margin:12px 0;line-height:1.7;overflow-wrap:anywhere}.card button{width:100%}.empty{background:white;padding:40px;text-align:center;border-radius:8px;color:#777;grid-column:1/-1}footer{background:#292929;color:#ddd;padding:30px;text-align:center;margin-top:50px;font-size:13px}.modal-bg{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:15px}.modal{background:white;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:23px;border-radius:9px}.modal h2{margin-top:0}.modal input,.modal select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:5px;font:inherit}.modal label{font-size:13px;font-weight:bold}.modal-actions{display:flex;gap:10px}.modal-actions button{flex:1}.notice{background:#fff8d8;border:1px solid #e8d68b;padding:12px;border-radius:5px;font-size:13px;line-height:1.6;margin:12px 0}.status{max-width:1200px;margin:12px auto 0;padding:0 15px;font-size:13px}.status span{display:inline-block;background:#fff;padding:8px 11px;border-radius:6px}.status .ok{color:#18743a}.status .err{color:#b42318}
+@media(max-width:600px){header{padding:15px}.hero h1{font-size:22px}.search{flex-direction:column}nav{gap:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">sahibinden<span>ROL HATAY • RP PAZARI</span></div>
+ <button class="primary" onclick="openAdd()">+ Ücretsiz İlan Ver</button>
+</header>
+<nav>
+ <a href="#" onclick="filterCategory('Tümü');return false">Ana Sayfa</a>
+ <a href="#" onclick="filterCategory('Vasıta');return false">Vasıta</a>
+ <a href="#" onclick="filterCategory('Elektronik');return false">Elektronik</a>
+ <a href="#" onclick="filterCategory('Emlak');return false">Emlak</a>
+ <a href="#" onclick="filterCategory('Diğer');return false">Diğer</a>
+</nav>
+<div class="status"><span id="connectionStatus">Firebase bağlantısı kuruluyor...</span></div>
+<div class="container">
+ <div class="hero">
+  <h1>Rol Hatay'ın ilan pazarı!</h1>
+  <p>Aradığın ilanı bul, kendi ilanını oluştur, satıcıyla Discord üzerinden iletişime geç.</p>
+  <div class="search"><input id="search" placeholder="İlan, Discord veya Minecraft adı ara..." oninput="render()"><button class="primary" onclick="render()">İlan Ara</button></div>
+ </div>
+ <div class="section-title"><h2>Kategoriler</h2></div>
+ <div class="categories">
+  <div class="category active" data-category="Tümü" onclick="filterCategory('Tümü')"><div class="emoji">🏠</div><b>Tüm İlanlar</b></div>
+  <div class="category" data-category="Vasıta" onclick="filterCategory('Vasıta')"><div class="emoji">🚗</div><b>Vasıta</b></div>
+  <div class="category" data-category="Elektronik" onclick="filterCategory('Elektronik')"><div class="emoji">📱</div><b>Elektronik</b></div>
+  <div class="category" data-category="Emlak" onclick="filterCategory('Emlak')"><div class="emoji">🏡</div><b>Emlak</b></div>
+  <div class="category" data-category="Motosiklet" onclick="filterCategory('Motosiklet')"><div class="emoji">🏍️</div><b>Motosiklet</b></div>
+  <div class="category" data-category="Bilgisayar" onclick="filterCategory('Bilgisayar')"><div class="emoji">💻</div><b>Bilgisayar</b></div>
+  <div class="category" data-category="Diğer" onclick="filterCategory('Diğer')"><div class="emoji">📦</div><b>Diğer</b></div>
+ </div>
+ <div class="section-title"><h2>Vitrindeki İlanlar</h2><span id="count" style="font-size:13px;color:#777">0 ilan</span></div>
+ <div class="listings" id="listings"><div class="empty">İlanlar yükleniyor...</div></div>
+</div>
+<footer><h2>sahibinden</h2><p>Rol Hatay RP İlan Platformu</p><p>Bu platform oyun içi rol yapma amacıyla hazırlanmıştır. Gerçek para veya gerçek ürün satışı yapılmaz.</p></footer>
+
+<div class="modal-bg" id="addModal"><div class="modal">
+ <h2>Ücretsiz İlan Ver</h2>
+ <form id="addForm">
+  <label>İlan Adı</label><input id="title" required maxlength="70" placeholder="Örn: BMW M4">
+  <label>Kategori</label><select id="categoryInput" required>
+   <option value="Vasıta">Vasıta / Araba</option><option value="Motosiklet">Motosiklet</option><option value="Elektronik">Telefon / Elektronik</option><option value="Emlak">Ev / Arsa</option><option value="Bilgisayar">Bilgisayar</option><option value="Diğer">Diğer</option>
+  </select>
+  <label>Discord Kullanıcı Adın</label><input id="discord" required maxlength="50" placeholder="Örn: kullaniciadi">
+  <label>Minecraft Kullanıcı Adın</label><input id="minecraft" required maxlength="32" placeholder="Örn: Steve123">
+  <div class="notice">⚠️ İlanını yayınladıktan sonra ekran görüntüsünü alıp sunucu sahibine göndererek ilan onayı iste.</div>
+  <div class="modal-actions"><button type="button" class="dark" onclick="closeModals()">Vazgeç</button><button id="publishButton" type="submit" class="primary">İlanı Yayınla</button></div>
+ </form>
+</div></div>
+
+<div class="modal-bg" id="buyModal"><div class="modal">
+ <h2>İlan Detayları</h2><div id="buyDetails"></div>
+ <div class="notice"><b>SS ALMAN GEREKİYOR!</b><br>Bu ilanı satın almak/rol içinde iletişim kurmak için ilan sahibinin Discord veya Minecraft kullanıcı adıyla iletişime geç. İlan onayı için bu ekranın görüntüsünü al.</div>
+ <button class="dark" style="width:100%" onclick="closeModals()">Kapat</button>
+</div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, push, set, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+// Firebase Console > Project settings > Your apps > SDK setup and configuration
+// Buradaki apiKey, messagingSenderId ve appId değerlerini kendi Web App yapılandırmandan yapıştır.
+const firebaseConfig = {
+ apiKey: "AIzaSyBS0ws18YAlpAiS2Xqyu86tKIdau5LnJcs",
+ authDomain: "rol-hatay.firebaseapp.com",
+ databaseURL: "https://rol-hatay-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId: "rol-hatay",
+ storageBucket: "rol-hatay.firebasestorage.app",
+ messagingSenderId: "641391889234",
+ appId: "1:641391889234:web:3039fdc80637284ec1888b",
+ measurementId: "G-D7KN30YW5P"
+};
+
+let listings = [];
+let currentCategory = "Tümü";
+let currentUser = null;
+let database = null;
+let ready = false;
+let listenerStarted = false;
+const statusEl = document.getElementById("connectionStatus");
+
+function setStatus(message, type="") {
+ statusEl.textContent = message;
+ statusEl.className = type;
+}
+function escapeText(value) { return String(value ?? ""); }
+function render() {
+ const query = document.getElementById("search").value.trim().toLocaleLowerCase("tr");
+ const filtered = listings.filter(x =>
+  (currentCategory === "Tümü" || x.category === currentCategory) &&
+  (escapeText(x.title).toLocaleLowerCase("tr").includes(query) ||
+   escapeText(x.minecraft).toLocaleLowerCase("tr").includes(query) ||
+   escapeText(x.discord).toLocaleLowerCase("tr").includes(query))
+ );
+ document.getElementById("count").textContent = filtered.length + " ilan";
+ const area = document.getElementById("listings");
+ area.replaceChildren();
+ if (!filtered.length) {
+  const empty = document.createElement("div"); empty.className = "empty";
+  empty.textContent = listings.length ? "Aradığın ilan bulunamadı." : "Henüz ilan yok. İlk ilanı sen ekle!";
+  area.appendChild(empty); return;
+ }
+ filtered.forEach(x => {
+  const card = document.createElement("div"); card.className = "card";
+  const content = document.createElement("div"); content.className = "card-content";
+  const title = document.createElement("h3"); title.textContent = x.title || "İsimsiz ilan";
+  const info = document.createElement("div"); info.className = "info"; info.textContent = "Kategori: " + (x.category || "Diğer");
+  const seller = document.createElement("div"); seller.className = "seller";
+  seller.textContent = "Discord: " + (x.discord || "Belirtilmedi") + " | Minecraft: " + (x.minecraft || "Belirtilmedi");
+  const detail = document.createElement("button"); detail.className = "primary"; detail.textContent = "İlanı İncele";
+  detail.addEventListener("click", () => openBuy(x.id));
+  content.append(title, info, seller, detail); card.append(content); area.append(card);
+ });
+}
+window.filterCategory = function(category) {
+ currentCategory = category;
+ document.querySelectorAll(".category").forEach(el => el.classList.toggle("active", el.dataset.category === category));
+ render();
+};
+window.openAdd = function() {
+ if (!ready || !currentUser) { alert("Firebase bağlantısı hazırlanıyor. Birkaç saniye sonra tekrar dene."); return; }
+ document.getElementById("addModal").style.display = "flex";
+};
+window.closeModals = function() { document.querySelectorAll(".modal-bg").forEach(x => x.style.display = "none"); };
+window.openBuy = function(id) {
+ const x = listings.find(item => item.id === id); if (!x) return;
+ const area = document.getElementById("buyDetails"); area.replaceChildren();
+ [["İlan adı", x.title], ["Kategori", x.category], ["Discord", x.discord], ["Minecraft kullanıcı adı", x.minecraft]].forEach(([label, value]) => {
+  const p = document.createElement("p"); const b = document.createElement("b");
+  b.textContent = label + ": "; p.append(b, document.createTextNode(escapeText(value))); area.appendChild(p);
+ });
+ document.getElementById("buyModal").style.display = "flex";
+};
+
+document.getElementById("addForm").addEventListener("submit", async function(e) {
+ e.preventDefault();
+ if (!ready || !currentUser) { alert("Firebase bağlantısı hazır değil."); return; }
+ const button = document.getElementById("publishButton"); button.disabled = true; button.textContent = "Yayınlanıyor...";
+ const listing = {
+  title: document.getElementById("title").value.trim(),
+  category: document.getElementById("categoryInput").value,
+  discord: document.getElementById("discord").value.trim(),
+  minecraft: document.getElementById("minecraft").value.trim(),
+  ownerUid: currentUser.uid,
+  createdAt: Date.now()
+ };
+ try {
+  const newListingRef = push(ref(database, "listings"));
+  await set(newListingRef, listing);
+  this.reset(); window.closeModals(); window.filterCategory("Tümü");
+  alert("İlan Firebase'e kaydedildi! Artık diğer ziyaretçiler de görebilir. İlanının ekran görüntüsünü alıp sunucu sahibine gönder.");
+ } catch (error) {
+  console.error(error); alert("İlan kaydedilemedi: " + error.message + "\nFirebase Realtime Database kurallarını kontrol et.");
+ } finally { button.disabled = false; button.textContent = "İlanı Yayınla"; }
+});
+
+async function startFirebase() {
+ const requiredConfig = ["apiKey", "authDomain", "databaseURL", "projectId", "appId", "messagingSenderId"];
+ if (requiredConfig.some(key => !firebaseConfig[key] || String(firebaseConfig[key]).trim() === "" || String(firebaseConfig[key]).startsWith("BURAYA_"))) {
+  setStatus("Firebase ayarları eksik. firebaseConfig bölümünü kontrol et.", "err"); return;
+ }
+ try {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  await setPersistence(auth, browserLocalPersistence);
+  database = getDatabase(app);
+  if (!auth.currentUser) await signInAnonymously(auth);
+  onAuthStateChanged(auth, user => {
+   currentUser = user;
+   if (!user) { ready = false; setStatus("Oturum açılamadı", "err"); return; }
+   if (!listenerStarted) {
+    listenerStarted = true;
+    onValue(ref(database, "listings"), snapshot => {
+     const data = snapshot.val() || {};
+     listings = Object.entries(data).map(([id, value]) => ({ ...value, id })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+     ready = true; setStatus("Firebase bağlı • İlanlar tüm ziyaretçilerle ortak", "ok"); render();
+    }, error => { setStatus("Veriler okunamadı: " + error.message, "err"); });
+   }
+  });
+ } catch (error) {
+  console.error(error); setStatus("Firebase bağlantı hatası: " + error.message, "err");
+ }
+}
+render();
+startFirebase();
+</script>
+</body>
+</html>
